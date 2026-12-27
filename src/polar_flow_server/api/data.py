@@ -12,6 +12,7 @@ from litestar.status_codes import HTTP_200_OK
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from polar_flow_server.api.validation import parse_path_date
 from polar_flow_server.core.auth import per_user_api_key_guard
 from polar_flow_server.models.activity import Activity
 from polar_flow_server.models.activity_samples import ActivitySamples
@@ -86,7 +87,7 @@ async def get_activity_by_date(
     """Get activity data for a specific date."""
     stmt = select(Activity).where(
         Activity.user_id == user_id,
-        Activity.date == date.fromisoformat(target_date),
+        Activity.date == parse_path_date(target_date),
     )
     result = await session.execute(stmt)
     r = result.scalar_one_or_none()
@@ -279,7 +280,7 @@ async def get_heart_rate_samples(
     """
     stmt = select(ContinuousHeartRate).where(
         ContinuousHeartRate.user_id == user_id,
-        ContinuousHeartRate.date == date.fromisoformat(target_date),
+        ContinuousHeartRate.date == parse_path_date(target_date),
     )
     result = await session.execute(stmt)
     r = result.scalar_one_or_none()
@@ -578,7 +579,7 @@ async def get_activity_samples_by_date(
     """
     stmt = select(ActivitySamples).where(
         ActivitySamples.user_id == user_id,
-        ActivitySamples.date == date.fromisoformat(target_date),
+        ActivitySamples.date == parse_path_date(target_date),
     )
     result = await session.execute(stmt)
     r = result.scalar_one_or_none()

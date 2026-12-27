@@ -11,6 +11,7 @@ from litestar.status_codes import HTTP_200_OK
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from polar_flow_server.api.validation import parse_path_date
 from polar_flow_server.core.auth import per_user_api_key_guard
 from polar_flow_server.models.sleep import Sleep
 
@@ -107,8 +108,7 @@ async def get_sleep_by_date(
     Example:
         GET /api/v1/users/12345/sleep/2026-01-09
     """
-    # Parse date
-    target_date = date.fromisoformat(sleep_date)
+    target_date = parse_path_date(sleep_date)
 
     # Query for this user and date
     stmt = select(Sleep).where(

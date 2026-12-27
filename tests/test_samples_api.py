@@ -104,6 +104,24 @@ async def _seed_sample_data(*, with_samples: bool = True) -> int:
         return ecg.id
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "activity/2026-02-29",
+        "sleep/2026-04-31",
+        "activity-samples/2026-13-01",
+        "heart-rate/2026-02-30/samples",
+    ],
+)
+async def test_impossible_calendar_date_returns_400(app_client, path: str) -> None:
+    key = await _seed_user_with_key()
+
+    response = await app_client.get(f"/api/v1/users/{USER_ID}/{path}", headers={"X-API-Key": key})
+
+    assert response.status_code == 400
+    assert "Invalid date" in response.json()["detail"]
+
+
 class TestActivitySamplesByDate:
     @pytest.mark.asyncio
     async def test_returns_parsed_samples(self, app_client) -> None:
